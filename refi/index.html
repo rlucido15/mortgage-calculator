@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Moxie Refi Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="https://cdn.jsdelivr.net/gh/rlucido15/moxie-email-assets@7c56298/website/moxie-wordmark-white-640.png" alt="Moxie Mortgage"><span>Refi Engine</span></a>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="link" id="signOut" type="button">Sign out</button></div>
+</header>
+<main id="app">
+  <section class="card center" id="loading"><p>Loading…</p></section>
+  <section class="card center" id="signin" hidden>
+    <h1>Sign in to see your refi&nbsp;alerts</h1>
+    <p class="muted">Use your Moxie account.</p>
+    <button class="btn" id="googleBtn" type="button">Sign in with Google</button>
+    <div class="or">or get a one-time sign-in link</div>
+    <form id="linkForm"><input class="email-in" id="email" type="email" placeholder="you@moxiemortgage.com" required>
+      <button class="btn ghost" type="submit">Email Me a&nbsp;Link</button></form>
+    <p class="muted" id="signinMsg" hidden></p>
+  </section>
+  <section id="list" hidden>
+    <div class="list-head"><h1 id="listTitle">Your refi alerts</h1><input id="filter" type="search" placeholder="Search borrower or loan #"></div>
+    <div id="rows"></div>
+    <p class="muted center" id="empty" hidden>No alerts yet. New ones show up here the morning the engine finds&nbsp;them.</p>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
