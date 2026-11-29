@@ -27,7 +27,7 @@ export function detail(s) {
   const warns = (s.warnings || []).map(w => `<div class="warn">${esc(w)}</div>`).join('');
   const est = s.calc && s.calc.estimates && s.calc.estimates.length
     ? `<p class="note">Estimated by the engine, check before quoting: ${esc(s.calc.estimates.join('; '))}.</p>` : '';
-  return `<a class="back" href="./">← All alerts</a>
+  return `<div class="wrap"><a class="back" href="./">← All alerts</a>
   <div class="hero"><span class="tag ${esc(s.kind)}">${KIND[s.kind] || 'Refi'} alert</span>
     <h1>${noOrphan(headline(s))}</h1>
     <div class="sub">${esc(p.program)} · ${esc(s.address)}</div></div>
@@ -46,23 +46,33 @@ export function detail(s) {
     <div class="card"><h2>Why this loan was flagged</h2><p>${esc(s.reason)}</p>${warns}
       <p class="note">Loan ${esc(s.loan_id)} · funded ${esc(s.funded || '—')} · pricing ${s.pricing && s.pricing.sample ? 'SAMPLE (simulation)' : 'effective ' + esc(s.pricing && s.pricing.effective)}${s.calc ? ' · ' + esc(s.calc.status) : ''}${s.route_reason ? ' · ' + esc(s.route_reason) : ''}</p></div>
   </div>
-  ${s.calc ? `<div class="card calc-head"><div class="calc-bar">
-      <div><h2>Calculator</h2><div class="muted small" id="calcState">Prefilled with the engine's inputs</div></div>
-      <div class="calc-actions">
-        <select id="statusSel" aria-label="Status"><option value="open">Open</option><option value="working">Working</option><option value="closed">Closed</option></select>
-        <button class="btn ghost" id="resetCalc" type="button">Reset to Engine</button>
-        <button class="btn" id="saveCalc" type="button">Save Version</button>
-      </div></div>
-      <input id="saveNote" class="note-in" maxlength="300" placeholder="Note for this version (optional), e.g. client wants $5k more cash">
-      <div id="versions" class="versions"></div></div>
-    <div class="calc-wrap"><iframe id="calcFrame" title="Calculator"></iframe></div>${est}`
-    : `<p class="note">${eq ? 'Equity alerts are priced as a cash-out refi. Run the numbers in Arive before quoting.' : ''}</p>`}`;
+  ${s.calc ? `</div><section class="work" id="work">
+    <div class="work-bar">
+      <div class="work-title">
+        <h2>Work this scenario <span class="tip" tabindex="0" data-tip="The calculator below starts with the engine's numbers. Change anything you need, then Save Version to keep a copy. The engine's original numbers never change.">i</span></h2>
+        <div class="muted small" id="calcState">Prefilled with the engine's numbers</div>
+      </div>
+      <div class="work-actions">
+        <label class="status-lbl" data-tip="Where this lead stands. Open = not worked yet, Working = in progress, Closed = done or not moving forward. Saving a version moves an Open lead to Working.">Lead status
+          <select id="statusSel"><option value="open">Open</option><option value="working">Working</option><option value="closed">Closed</option></select></label>
+        <button class="btn ghost" id="resetCalc" type="button" data-tip="Put the engine's original inputs back in the calculator. Your saved versions stay.">Restore Engine Numbers</button>
+        <button class="btn" id="saveCalc" type="button" data-tip="Save the calculator exactly as it is now, with your note. Every save is kept and can be loaded again.">Save Version</button>
+        <button class="btn ghost" id="fullBtn" type="button" data-tip="Hide everything except the calculator. Press again or Esc to come back.">Full Screen</button>
+      </div>
+    </div>
+    <div class="work-sub">
+      <input id="saveNote" class="note-in" maxlength="300" placeholder="Note for this version (optional), e.g. client wants $5k more cash out">
+      <details class="vers-box" id="versBox"><summary>Saved versions <span id="versCount" class="muted small"></span></summary><div id="versions" class="versions"></div></details>
+    </div>
+    <iframe id="calcFrame" title="Calculator" scrolling="no"></iframe>${est}
+  </section><div class="wrap-end">`
+    : `<p class="note">${eq ? 'Equity alerts are priced as a cash-out refi. Run the numbers in Arive before quoting.' : ''}</p>`}</div>`;
 }
 
 export const API = { 'conventional-rt': 'MX_CONV', 'fha-streamline': 'MX_FHA', 'va-irrrl': 'MX_VA' };
 
 export function versionsList(vs) {
-  if (!vs.length) return '<p class="muted small">No saved versions yet. Change anything in the calculator and press Save Version.</p>';
+  if (!vs.length) return '<p class="muted small">Nothing saved yet. Each time you press Save Version, a copy shows up here so you can load it again later.</p>';
   return '<table class="vers"><tr><th>Saved</th><th>By</th><th>Rate</th><th>Savings</th><th>Note</th><th></th></tr>' + vs.map((v, i) => {
     const r = v.results || {}, inp = v.inputs || {};
     const rate = inp.conv_nrate || inp.fha_nrate || inp.va_nrate || '';

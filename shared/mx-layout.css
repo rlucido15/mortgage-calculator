@@ -543,3 +543,6 @@ header.app{padding:14px 22px; border-radius:16px; justify-content:space-between;
 /* "$14,142 due" heading: the amount sits in a peach glass chip */
 .mx-sh .b{display:inline-block; padding:1px 10px 3px; margin-right:2px; border-radius:10px; color:var(--navy);
   background:linear-gradient(140deg,rgba(255,228,216,.98),rgba(255,214,198,.92)); box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px rgba(244,103,68,.18)}
+/* Below 1400px wide the results area is too narrow for the sheet plus the Deal Structure panel side by side
+   (the Today/New/Difference columns collided). Stack the Deal Structure panel under the sheet instead. */
+@media (max-width:1400px){ .rgrid{grid-template-columns:1fr !important} .lopanel{position:static !important} }

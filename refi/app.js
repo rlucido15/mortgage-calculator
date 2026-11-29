@@ -84,6 +84,16 @@ async function openScenario(id, email) {
   if (!s.calc) return;
 
   const frame = $('calcFrame'), state = $('calcState');
+  // grow the calculator frame to its content so the page scrolls as one (no box-in-a-box scrolling)
+  const fit = () => { try {
+    const d = frame.contentDocument; if (!d || !d.body) return;
+    if (document.body.classList.contains('fs')) { frame.style.height = (window.innerHeight - $('work').querySelector('.work-bar').offsetHeight) + 'px'; frame.scrolling = 'yes'; return; }
+    frame.scrolling = 'no'; frame.style.height = Math.max(900, d.documentElement.scrollHeight) + 'px';
+  } catch (e) {} };
+  setInterval(fit, 700); window.addEventListener('resize', fit);
+  const setFull = on => { document.body.classList.toggle('fs', on); $('fullBtn').textContent = on ? 'Exit Full Screen' : 'Full Screen'; fit(); };
+  $('fullBtn').onclick = () => setFull(!document.body.classList.contains('fs'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('fs')) setFull(false); });
   let versions = [];
   const load = async (inputs, label) => {
     state.textContent = 'Loading…';
@@ -94,6 +104,7 @@ async function openScenario(id, email) {
     const { data } = await sb.from('scenario_versions').select('*').eq('scenario_id', id).order('created_at', { ascending: false });
     versions = data || [];
     $('versions').innerHTML = versionsList(versions);
+    $('versCount').textContent = versions.length ? '(' + versions.length + ')' : '(none yet)';
     $('versions').querySelectorAll('[data-load]').forEach(b => {
       b.onclick = () => { const v = versions[Number(b.dataset.load)]; load(v.inputs, 'Loaded the version saved ' + new Date(v.created_at).toLocaleString()); };
     });
@@ -104,7 +115,7 @@ async function openScenario(id, email) {
     const { error } = await sb.from('scenarios').update({ status: e.target.value, updated_at: new Date().toISOString() }).eq('id', id);
     state.textContent = error ? 'Status not saved: ' + error.message : 'Status set to ' + e.target.value;
   };
-  $('resetCalc').onclick = () => load(s.calc.inputs, 'Reset to the engine’s inputs');
+  $('resetCalc').onclick = () => load(s.calc.inputs, 'Engine numbers restored (not saved until you press Save Version)');
   $('saveCalc').onclick = async () => {
     const api = frame.contentWindow && frame.contentWindow[API[s.calc.page]];
     if (!api) { state.textContent = 'Calculator isn’t ready yet.'; return; }
@@ -116,7 +127,7 @@ async function openScenario(id, email) {
     btn.disabled = false;
     if (error) { state.textContent = 'Not saved: ' + error.message; return; }
     $('saveNote').value = '';
-    state.textContent = 'Saved';
+    state.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     if ((row.status || 'open') === 'open') { $('statusSel').value = 'working'; $('statusSel').onchange({ target: $('statusSel') }); }
     refreshVersions();
   };
@@ -124,5 +135,5 @@ async function openScenario(id, email) {
   await refreshVersions();
   // open on the latest saved version if there is one, else the engine's inputs
   if (versions.length) load(versions[0].inputs, 'Latest saved version (' + (versions[0].created_by || '').split('@')[0] + ')');
-  else load(s.calc.inputs, 'Prefilled with the engine’s inputs');
+  else load(s.calc.inputs, 'Prefilled with the engine’s numbers');
 }
