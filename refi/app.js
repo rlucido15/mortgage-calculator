@@ -9,6 +9,14 @@ const here = () => location.origin + location.pathname + location.search;
 const scenarioId = () => new URLSearchParams(location.search).get('o');
 
 // ---- sign-in ----
+// Show "Sign in with Google" only once Google is turned on in Supabase (Authentication > Providers > Google).
+fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } })
+  .then(r => r.json()).then(cfg => {
+    if (!(cfg && cfg.external && cfg.external.google)) {
+      $('googleBtn').hidden = true;
+      document.querySelector('.or').textContent = 'Get a one-time sign-in link';
+    }
+  }).catch(() => {});
 $('googleBtn').onclick = () => sb.auth.signInWithOAuth({
   provider: 'google', options: { redirectTo: here(), queryParams: { hd: ALLOWED_DOMAIN, prompt: 'select_account' } }
 });
